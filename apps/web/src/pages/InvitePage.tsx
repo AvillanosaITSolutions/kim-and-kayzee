@@ -568,15 +568,20 @@ export default function InvitePage() {
 
   const pageCount = pages.length;
 
-  function turnTo(to: number) {
+  function turnTo(to: number, forceDir?: 'next' | 'prev') {
     if (turn) return;
     if (to < 0 || to >= pageCount || to === idx) return;
-    const dir: 'next' | 'prev' = to > idx ? 'next' : 'prev';
+    const dir: 'next' | 'prev' = forceDir ?? (to > idx ? 'next' : 'prev');
     if (prefersReducedMotion()) {
       setIdx(to);
       return;
     }
     setTurn({ dir, from: idx, to });
+  }
+
+  // "Next" from the last page wraps round to the cover, still flipping forward.
+  function turnNext() {
+    turnTo(idx === pageCount - 1 ? 0 : idx + 1, 'next');
   }
 
   function onTurnEnd(e: ReactAnimationEvent) {
@@ -591,7 +596,7 @@ export default function InvitePage() {
   useEffect(() => {
     if (phase !== 'open') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') turnTo(idx + 1);
+      if (e.key === 'ArrowRight') turnNext();
       else if (e.key === 'ArrowLeft') turnTo(idx - 1);
     };
     window.addEventListener('keydown', onKey);
@@ -625,7 +630,8 @@ export default function InvitePage() {
     const dy = t.clientY - start.y;
     // Horizontal swipe past the threshold turns a page; vertical still scrolls.
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-      turnTo(dx < 0 ? idx + 1 : idx - 1);
+      if (dx < 0) turnNext();
+      else turnTo(idx - 1);
     }
   }
 
@@ -703,8 +709,8 @@ export default function InvitePage() {
           </span>
           <button
             className="book-btn"
-            onClick={() => turnTo(idx + 1)}
-            disabled={idx === pageCount - 1 || !!turn}
+            onClick={turnNext}
+            disabled={pageCount < 2 || !!turn}
             aria-label="Next page"
           >
             ›
