@@ -2186,28 +2186,141 @@ tbody tr:last-child td {
   color: var(--ink);
 }
 
-/* A random image from src/assets used as the cover's wedding badge. A gold-
-   ringed medallion, with a sage duotone so any artwork — colour illustration
-   or black line-art — resolves to the invite's green/gold accents. */
-.couple-badge {
-  position: relative;
-  width: 118px;
-  height: 118px;
-  margin: 4px auto 0;
-  border-radius: 50%;
+/* ---- Top-photo pages (cover, When & Where): a prenup photo fills the top
+   of the page with a straight bottom edge; the content sits on the paper
+   below it. ---- */
+.page.hero-page {
+  padding: 0 0 40px;
+  justify-content: flex-start;
+}
+.page.cover.hero-page {
   overflow: hidden;
-  background: radial-gradient(
-    circle at 50% 40%,
-    #fffdf7 0%,
-    #fbf6ea 68%,
-    #f5eede 100%
+}
+.page-hero {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  /* Sized by the page's width, capped so short screens keep room for the
+     content below. */
+  aspect-ratio: 1 / 0.66;
+  max-height: 50%;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  background: #1e2419;
+}
+.page-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Dark wash at the top for the eyebrow. The foot is a straight cut. */
+.page-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 14, 0.55) 0%,
+    rgba(16, 20, 14, 0) 26%
   );
+}
+.page-hero-eyebrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+}
+.invite-page .page-hero-eyebrow {
+  top: 26px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #f6ecd2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.page-hero-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: 0 24px;
+}
+.invite-page .page-hero-body .script {
+  margin: 0;
+}
+/* Per-page crops. */
+.cover .page-hero img {
+  /* The couple walking hand in hand in front of the cathedral. */
+  object-position: 50% 58%;
+}
+.details-hero img {
+  /* The two of them from behind, looking out at the city lights. */
+  object-position: 50% 40%;
+}
+.details .page-hero-body .invite-details {
+  margin: 18px 0 16px;
+}
+/* Phones have a tall, narrow page: give the photo more of it. */
+@media (max-width: 480px) {
+  .page-hero {
+    aspect-ratio: 1 / 0.85;
+  }
+  /* Lean the cover crop upward: more of the scene above, feet cropped off. */
+  .cover .page-hero img {
+    object-position: 50% 30%;
+  }
+}
+
+/* ---- Feature photo page: one photo as a large matted print. ---- */
+.page.feature {
+  justify-content: center;
+  align-items: center;
+}
+.feature-photo {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 400px;
+  margin: 6px auto 0;
+  padding: 8px;
+  background: #fffdf7;
+  border-radius: 4px;
+  box-shadow:
+    0 14px 30px rgba(40, 50, 35, 0.22),
+    0 0 0 1px rgba(169, 134, 60, 0.35);
+}
+.feature-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keep both faces in frame. */
+  object-position: 50% 30%;
+  border-radius: 2px;
+}
+.feature-ornament {
+  margin: 14px 0 0;
+}
+
+/* ---- Arched photo frame (closing page) ---- */
+.arch-photo {
+  width: 150px;
+  height: 200px;
+  margin: 0 auto 6px;
+  flex-shrink: 0;
+  border-radius: 999px 999px 10px 10px;
+  overflow: hidden;
   border: 3px solid var(--gold);
   box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.16),
+    0 8px 18px rgba(0, 0, 0, 0.16),
     0 0 0 6px rgba(169, 134, 60, 0.12);
 }
-.couple-badge img {
+.arch-photo img {
   display: block;
   width: 100%;
   height: 100%;

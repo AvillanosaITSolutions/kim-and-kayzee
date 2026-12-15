@@ -14,13 +14,24 @@ import type { Guest, Invitation, RsvpStatus } from '../types';
 import { WEDDING } from '../wedding';
 import { roleFor } from '../roles';
 
-// Every image in src/assets is a badge candidate; one is picked at random on
-// each load (see `badgeImage` below), so reloading shows a different one.
-const BADGE_MODULES = import.meta.glob<string>(
-  '../assets/*.{png,jpg,jpeg,svg,webp}',
+// Prenup photos for the cover and closing page. Every image dropped into
+// src/assets/prenup is picked up automatically, in file-name order.
+const PRENUP_MODULES = import.meta.glob<string>(
+  '../assets/prenup/*.{png,jpg,jpeg,webp}',
   { eager: true, import: 'default' },
 );
-const BADGE_IMAGES = Object.values(BADGE_MODULES);
+const PRENUP_PHOTOS = Object.keys(PRENUP_MODULES)
+  .sort()
+  .map((k) => PRENUP_MODULES[k]);
+// The cover shows the top of this photo; tapping it opens the others.
+const COVER_PHOTO =
+  PRENUP_MODULES['../assets/prenup/1.jpg'] ?? PRENUP_PHOTOS[0];
+// Shown across the top of the "When & Where" page.
+const DETAILS_PHOTO = PRENUP_MODULES['../assets/prenup/8.jpg'];
+// A full page given to one photo, right after the invitation letter.
+const FEATURE_PHOTO = PRENUP_MODULES['../assets/prenup/7.jpg'];
+// The holding-hands photo closes the book on the "With all our love" page.
+const CLOSING_PHOTO = PRENUP_MODULES['../assets/prenup/3.jpg'];
 
 function guestName(g: Guest) {
   return `${g.firstName} ${g.lastName}`.trim() || g.nameOnInvitation || g.id;
@@ -83,12 +94,6 @@ export default function InvitePage() {
   const [idx, setIdx] = useState(0);
   const [turn, setTurn] = useState<Turn>(null);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
-
-  // Pick a badge image once per load; reloading re-mounts and re-rolls it.
-  const badgeImage = useMemo(
-    () => BADGE_IMAGES[Math.floor(Math.random() * BADGE_IMAGES.length)],
-    [],
-  );
 
   useEffect(() => {
     document.title = `${WEDDING.groom} & ${WEDDING.bride} — You're Invited`;
@@ -205,31 +210,39 @@ export default function InvitePage() {
   if (invitation) {
     pages.push({
       key: 'cover',
-      cls: 'cover',
+      cls: COVER_PHOTO ? 'cover hero-page' : 'cover',
       content: (
         <>
-          <p className="eyebrow gold">You are cordially invited</p>
-          <div className="couple-badge">
-            <img
-              src={badgeImage}
-              alt={`${WEDDING.groom} and ${WEDDING.bride}`}
-            />
+          {COVER_PHOTO ? (
+            <div className="page-hero">
+              <img
+                src={COVER_PHOTO}
+                alt={`${WEDDING.groom} and ${WEDDING.bride}`}
+              />
+              <span className="page-hero-eyebrow">
+                You are cordially invited
+              </span>
+            </div>
+          ) : (
+            <p className="eyebrow gold">You are cordially invited</p>
+          )}
+          <div className="page-hero-body">
+            <h1 className="script">
+              {WEDDING.groom} <span className="amp">&amp;</span>{' '}
+              {WEDDING.bride}
+            </h1>
+            <div className="divider" />
+            <p className="cover-date">
+              {WEDDING.dayLabel}, {WEDDING.dateLabel}
+            </p>
+            <p className="turn-hint">Turn the page ›</p>
+            <button
+              className="skip-rsvp"
+              onClick={() => turnTo(pages.findIndex((p) => p.key === 'rsvp'))}
+            >
+              Skip to RSVP
+            </button>
           </div>
-          <h1 className="script" style={{ marginTop: 14 }}>
-            {WEDDING.groom} <span className="amp">&amp;</span> {WEDDING.bride}
-          </h1>
-          <div className="divider" />
-          <p className="cover-date">
-            {WEDDING.dayLabel}, {WEDDING.dateLabel}
-          </p>
-          <p className="ornament">✦ ❦ ✦</p>
-          <p className="turn-hint">Turn the page ›</p>
-          <button
-            className="skip-rsvp"
-            onClick={() => turnTo(pages.findIndex((p) => p.key === 'rsvp'))}
-          >
-            Skip to RSVP
-          </button>
         </>
       ),
     });
@@ -255,50 +268,78 @@ export default function InvitePage() {
       ),
     });
 
+    if (FEATURE_PHOTO) {
+      pages.push({
+        key: 'feature',
+        cls: 'feature',
+        content: (
+          <>
+            <div className="feature-photo">
+              <img
+                src={FEATURE_PHOTO}
+                alt={`${WEDDING.groom} and ${WEDDING.bride}`}
+              />
+            </div>
+            <p className="ornament feature-ornament">✦ ❦ ✦</p>
+          </>
+        ),
+      });
+    }
+
+    const detailsBody = (
+      <>
+        <div className="invite-details">
+          <div className="detail">
+            <span className="detail-label">When</span>
+            <span className="detail-value">
+              {WEDDING.dayLabel}, {WEDDING.dateLabel}
+            </span>
+            <span className="detail-sub">
+              {WEDDING.ceremonyTime || 'Time to be announced'}
+            </span>
+          </div>
+          <div className="detail">
+            <span className="detail-label">Where</span>
+            <span className="detail-value">{WEDDING.venueName}</span>
+            <span className="detail-sub">{WEDDING.venueAddress}</span>
+            <span className="detail-sub">{WEDDING.receptionNote}</span>
+          </div>
+        </div>
+        <div className="venue-actions">
+          <a
+            className="venue-link"
+            href={WEDDING.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MapPinIcon />
+            View on map
+          </a>
+          <a
+            className="venue-link"
+            href={WEDDING.facebookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FacebookIcon />
+            Venue Facebook
+          </a>
+        </div>
+      </>
+    );
     pages.push({
       key: 'details',
-      content: (
+      cls: DETAILS_PHOTO ? 'details hero-page' : 'details',
+      content: DETAILS_PHOTO ? (
         <>
-          {/* <p className="ornament">❦</p>
-          <h3 className="page-title">When &amp; Where</h3> */}
-          <div className="invite-details">
-            <div className="detail">
-              <span className="detail-label">When</span>
-              <span className="detail-value">
-                {WEDDING.dayLabel}, {WEDDING.dateLabel}
-              </span>
-              <span className="detail-sub">
-                {WEDDING.ceremonyTime || 'Time to be announced'}
-              </span>
-            </div>
-            <div className="detail">
-              <span className="detail-label">Where</span>
-              <span className="detail-value">{WEDDING.venueName}</span>
-              <span className="detail-sub">{WEDDING.venueAddress}</span>
-              <span className="detail-sub">{WEDDING.receptionNote}</span>
-            </div>
+          <div className="page-hero details-hero">
+            <img src={DETAILS_PHOTO} alt="" />
+            <span className="page-hero-eyebrow">When &amp; Where</span>
           </div>
-          <div className="venue-actions">
-            <a
-              className="venue-link"
-              href={WEDDING.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MapPinIcon />
-              View on map
-            </a>
-            <a
-              className="venue-link"
-              href={WEDDING.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FacebookIcon />
-              Venue Facebook
-            </a>
-          </div>
+          <div className="page-hero-body">{detailsBody}</div>
         </>
+      ) : (
+        detailsBody
       ),
     });
 
@@ -505,7 +546,13 @@ export default function InvitePage() {
       cls: 'closing',
       content: (
         <>
-          <p className="ornament gold">✦ ❦ ✦</p>
+          {CLOSING_PHOTO ? (
+            <div className="arch-photo">
+              <img src={CLOSING_PHOTO} alt="" />
+            </div>
+          ) : (
+            <p className="ornament gold">✦ ❦ ✦</p>
+          )}
           <p className="signoff">With all our love,</p>
           <h2 className="script" style={{ fontSize: 30, margin: '6px 0 0' }}>
             {WEDDING.groom} <span className="amp">&amp;</span> {WEDDING.bride}
@@ -588,7 +635,7 @@ export default function InvitePage() {
     return (
       <div className={`page ${p.cls ?? ''}`}>
         {p.content}
-        {p.cls !== 'cover' && p.cls !== 'closing' && (
+        {p.key !== 'cover' && p.key !== 'closing' && (
           <div className="page-num">{i + 1}</div>
         )}
       </div>
