@@ -17,7 +17,7 @@ export const WEDDING = {
   receptionNote: 'Reception to follow',
 
   // Kindly RSVP by this date (shown on the RSVP page).
-  rsvpBy: 'December 21, 2026',
+  rsvpBy: 'December 31, 2026',
 
   // Venue.
   venueName: 'Ligaya Villas',
