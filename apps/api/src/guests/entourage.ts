@@ -6,9 +6,13 @@ import type { Guest } from './guest.entity';
  * endpoint never leaks the rest of a guest's record (side, RSVP, notes…).
  */
 export interface EntourageMember {
+  /** Guest id — lets the board save a drag-to-pair ordering. */
+  id: string;
   name: string;
   /** Canonical role label the web board groups by (see ENTOURAGE_ROLES). */
   role: string;
+  /** Manual pairing order within the role; null = not yet arranged. */
+  order: number | null;
 }
 
 /**

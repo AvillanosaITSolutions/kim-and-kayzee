@@ -158,10 +158,33 @@ export class GuestsService {
     for (const g of guests) {
       const role = entourageRole(g.guestType);
       if (!role) continue;
-      members.push({ name: entourageName(g), role });
+      members.push({
+        id: g.id,
+        name: entourageName(g),
+        role,
+        order: g.entourageOrder,
+      });
     }
-    members.sort((a, b) => a.name.localeCompare(b.name));
+    // Arranged members first (by their saved order), then the rest by name.
+    members.sort((a, b) => {
+      const ao = a.order ?? Number.POSITIVE_INFINITY;
+      const bo = b.order ?? Number.POSITIVE_INFINITY;
+      if (ao !== bo) return ao - bo;
+      return a.name.localeCompare(b.name);
+    });
     return members;
+  }
+
+  /**
+   * Save a drag-to-pair arrangement: assign each id its position as the
+   * entourageOrder. Called from the auth-gated reorder route only.
+   */
+  async reorderEntourage(ids: string[]): Promise<void> {
+    await this.repo.manager.transaction(async (em) => {
+      for (let i = 0; i < ids.length; i++) {
+        await em.update(Guest, { id: ids[i] }, { entourageOrder: i });
+      }
+    });
   }
 
   /** Compute the next sequential id, e.g. "G-0104". */

@@ -58,6 +58,13 @@ export class Guest {
   @Column({ type: 'text', default: '' })
   notes!: string;
 
+  /**
+   * Manual ordering within the entourage board (drag-to-pair). Partners line
+   * up by matching position across the aisle. Null = not yet arranged.
+   */
+  @Column({ type: 'int', nullable: true })
+  entourageOrder!: number | null;
+
   /** The invitation this guest is grouped under, if any. */
   @Column({ type: 'varchar', nullable: true })
   invitationId!: string | null;

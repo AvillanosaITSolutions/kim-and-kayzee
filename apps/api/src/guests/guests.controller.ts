@@ -13,6 +13,7 @@ import { GuestsService } from './guests.service';
 import { CreateGuestDto } from './dto/create-guest.dto';
 import { UpdateGuestDto } from './dto/update-guest.dto';
 import { QueryGuestsDto } from './dto/query-guests.dto';
+import { ReorderEntourageDto } from './dto/reorder-entourage.dto';
 import { Public } from '../auth/public.decorator';
 
 @Controller('guests')
@@ -35,6 +36,14 @@ export class GuestsController {
   @Get('entourage')
   entourage() {
     return this.guests.entourage();
+  }
+
+  // Auth-gated (no @Public): only a logged-in admin can set the pairing order.
+  // Declared before ':id' so "entourage/order" isn't captured as an id.
+  @Patch('entourage/order')
+  @HttpCode(204)
+  async reorderEntourage(@Body() dto: ReorderEntourageDto): Promise<void> {
+    await this.guests.reorderEntourage(dto.ids);
   }
 
   @Get(':id')

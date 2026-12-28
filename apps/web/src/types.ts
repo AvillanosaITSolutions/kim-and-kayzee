@@ -34,10 +34,13 @@ export interface RsvpResponse {
   rsvpStatus: RsvpStatus;
 }
 
-/** One entourage member on the public entourage board (name + role only). */
+/** One entourage member on the public entourage board. */
 export interface EntourageMember {
+  id: string;
   name: string;
   role: string;
+  /** Manual pairing order within the role; null = not yet arranged. */
+  order: number | null;
 }
 
 export interface GuestStats {

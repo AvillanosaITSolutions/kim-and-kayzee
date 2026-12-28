@@ -64,9 +64,19 @@ export const api = {
     return fetch(`${BASE}/guests/stats`).then(handle<GuestStats>);
   },
 
-  // Public: entourage names + roles for the standalone board page.
+  // Public: entourage members (id, name, role, order) for the board page.
   listEntourage(): Promise<EntourageMember[]> {
     return fetch(`${BASE}/guests/entourage`).then(handle<EntourageMember[]>);
+  },
+
+  // Auth-gated: save a drag-to-pair arrangement (ids in their new order).
+  reorderEntourage(ids: string[]): Promise<void> {
+    return fetch(`${BASE}/guests/entourage/order`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ ids }),
+    }).then(handle<void>);
   },
 
   createGuest(input: Partial<GuestInput>): Promise<Guest> {
