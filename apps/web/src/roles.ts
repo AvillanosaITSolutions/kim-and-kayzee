@@ -6,8 +6,10 @@ export interface RoleInfo {
 /**
  * Maps a guest's `guestType` to the role we announce on the e-invite.
  * Keyword-based (not exact-string) so it's resilient to the emoji prefixes
- * and spacing variations in the type labels. Returns null for plain guests
- * (e.g. "Regular Guest"), who get no role callout.
+ * and spacing variations in the type labels. Plain or unlabelled guests
+ * (e.g. "Regular Guest") fall through to a warm "Honored Guest" default, so
+ * every invited guest appears on the "Your Role(s)" page — this never returns
+ * null (the `| null` stays only for the callers' existing type guards).
  *
  * Order matters: check the more specific terms first — "female" contains
  * "male", and "extended family member" contains "family member".
@@ -54,5 +56,8 @@ export function roleFor(guestType: string): RoleInfo | null {
   if (t.includes('friend')) return { label: 'Dear Friend', icon: '🥂' };
   if (t.includes('vip')) return { label: 'Our VIP', icon: '⭐' };
 
-  return null;
+  // Everyone else — a regular guest or any unlabelled type — still holds a
+  // cherished place, so they get a warm default rather than being left off the
+  // "Your Role(s)" page. (roleFor no longer returns null.)
+  return { label: 'Honored Guest', icon: '🌿' };
 }

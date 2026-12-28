@@ -208,6 +208,9 @@ export default function EntouragePage() {
         {editable && (
           <p className="ent8-hint">✎ Drag a person onto their partner to set the pairing</p>
         )}
+        <a className="ent8-print" href="/entourage/print">
+          🖨 Printable card
+        </a>
       </header>
 
       <BoardCtx.Provider value={{ editable, onSwap }}>
@@ -618,6 +621,21 @@ const CSS = `
   letter-spacing: 0.3px;
   color: var(--sage-deep);
 }
+.ent8-print {
+  display: inline-block;
+  margin: 14px 0 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--mint);
+  text-decoration: none;
+  border: 1px solid var(--chip-edge);
+  background: var(--chip);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+.ent8-print:hover { border-color: var(--gold); color: var(--gold); }
 
 /* ---- Garden aisle: a drawn garden scene up top, continuing as a stone
    runner on lawn for however many rows follow ---- */

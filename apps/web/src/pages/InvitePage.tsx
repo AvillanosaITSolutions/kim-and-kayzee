@@ -561,6 +561,23 @@ export default function InvitePage() {
           <p className="detail-sub">
             {WEDDING.venueName} · {WEDDING.dateLabel}
           </p>
+          <a
+            className="print-link"
+            href={`/i/${invitation.slug}/print`}
+            style={{
+              display: 'inline-block',
+              marginTop: 16,
+              fontSize: 12,
+              letterSpacing: '0.5px',
+              color: '#b49558',
+              textDecoration: 'none',
+              border: '1px solid #e2d3a6',
+              borderRadius: 999,
+              padding: '6px 14px',
+            }}
+          >
+            🖨 Printable invitation
+          </a>
         </>
       ),
     });
