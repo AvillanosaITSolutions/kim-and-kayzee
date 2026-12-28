@@ -11,6 +11,8 @@ import { api } from '../api';
 import { fetchSession } from '../auth';
 import type { EntourageMember } from '../types';
 import { WEDDING } from '../wedding';
+import archBg from '../assets/entourage/arch.jpg';
+import pathTile from '../assets/entourage/path-tile.jpg';
 
 /**
  * A standalone, public "entourage" page rendered in 8-bit / pixel-art style
@@ -132,7 +134,7 @@ export default function EntouragePage() {
   useEffect(() => {
     const body = document.body;
     const prevBg = body.style.background;
-    body.style.background = '#f3f6ea';
+    body.style.background = '#c9d0a0';
     return () => {
       body.style.background = prevBg;
     };
@@ -574,7 +576,8 @@ const CSS = `
   font-family: var(--serif);
   color: #3a4a33;
   background:
-    radial-gradient(130% 70% at 50% -8%, #fbfcf6 0%, #eef4e4 46%, #e3eed6 100%);
+    linear-gradient(180deg, #f6f8ee 0, #eef3e2 130px, #dbe2bf 330px, #cbd2a1 560px, #c9d0a0 760px);
+  background-color: #c9d0a0;
   overflow-x: hidden;
 }
 
@@ -616,27 +619,34 @@ const CSS = `
   color: var(--sage-deep);
 }
 
-/* ---- Garden aisle ---- */
+/* ---- Garden aisle: a drawn garden scene up top, continuing as a stone
+   runner on lawn for however many rows follow ---- */
 .ent8-aisle {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
+  padding-top: 54px;   /* drops the couple under the arch */
   --aisle: 46px;       /* width of the centre column that holds the pairing link */
+  /* The garden path itself — a seamless slice repeated the whole height, so it
+     runs unbroken however many rows follow (no fade, no cut). */
+  background-color: #c9d0a0;
+  background-image: url(${pathTile});
+  background-repeat: repeat-y;
+  background-position: top center;
+  background-size: 100% auto;
 }
-/* A soft grassy runner down the centre of the aisle, edged with foliage. */
+/* The pergola arch + platform caps the top, where the couple stand. Its base is
+   path meeting the tiled path below, so there is no visible seam. */
 .ent8-aisle::before {
   content: '';
   position: absolute;
-  top: 78px;
-  bottom: 40px;
-  left: 50%;
-  width: var(--aisle);
-  transform: translateX(-50%);
-  background:
-    linear-gradient(90deg, rgba(120,150,96,0.16) 0 3px, transparent 3px calc(100% - 3px), rgba(120,150,96,0.16) calc(100% - 3px)),
-    linear-gradient(180deg, #e8f0dd, #dfeace);
-  border-radius: 40px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 864 / 300;
+  background: url(${archBg}) top center / 100% 100% no-repeat;
   z-index: 0;
+  pointer-events: none;
 }
 .ent8-altar,
 .ent8-sec,
@@ -653,32 +663,24 @@ const CSS = `
 
 /* Altar — the couple stand at the front. */
 .ent8-altar { text-align: center; margin-bottom: 30px; }
+/* Section signs — a centred pill so the label reads clearly over the path. */
 .ent8-altar-label,
 .ent8-sec-label {
+  width: max-content;
+  max-width: 88%;
+  margin: 0 auto 16px;
+  padding: 5px 15px;
   font-family: var(--sans);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 3px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: var(--sage-deep);
-  margin: 0 0 16px;
+  color: #35472d;
+  background: rgba(247, 250, 239, 0.88);
+  border: 1px solid rgba(110, 132, 84, 0.3);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(60, 70, 45, 0.14);
 }
-/* A hairline flanked by the label, like a garden sign. */
-.ent8-sec-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--muted);
-}
-.ent8-sec-label::before,
-.ent8-sec-label::after {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--chip-edge));
-}
-.ent8-sec-label::after { transform: scaleX(-1); }
 
 /* A section and its centred label. */
 .ent8-sec { margin-bottom: 28px; }
@@ -789,11 +791,13 @@ const CSS = `
   margin-top: 7px;
   font-family: var(--serif);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
-  color: #3a4e36;
+  color: #32432d;
   word-break: break-word;
   hyphens: auto;
+  /* Soft white halo so names stay legible over the garden. */
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 7px rgba(255, 255, 255, 0.85);
 }
 
 /* ---- Role tag: a soft garden chip (one per column, never per person) ---- */
