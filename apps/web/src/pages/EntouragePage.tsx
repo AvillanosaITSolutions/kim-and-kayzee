@@ -38,6 +38,8 @@ interface Slot {
   name: string | null;
   /** Guest id for drag-to-pair; null for open slots and the couple. */
   id: string | null;
+  /** A ceremonial item this person carries (ring/bible), shown as a badge. */
+  carries?: 'ring' | 'bible' | null;
 }
 
 interface Pair {
@@ -71,12 +73,12 @@ const FLOWERS = {
   left: { icon: '🌼', role: 'Flower Boy' },
   right: { icon: '🌸', role: 'Flower Girl' },
 };
-// Bearers walk down the middle of the aisle together.
-const BEARERS: RoleDef[] = [
-  { icon: '📖', role: 'Bible Bearer' },
-  { icon: '💍', role: 'Ring Bearer' },
-  { icon: '🪙', role: 'Coin Bearer' },
-];
+// The ring and bible are carried by members of other groups (e.g. a Flower
+// Boy), shown as a small badge on that person — see CARRY and PersonCell.
+const CARRY: Record<'ring' | 'bible', { icon: string; label: string }> = {
+  ring: { icon: '💍', label: 'Ring Bearer' },
+  bible: { icon: '📖', label: 'Bible Bearer' },
+};
 
 type ByRole = Map<string, EntourageMember[]>;
 
@@ -92,7 +94,14 @@ function bucketByRole(members: EntourageMember[]): ByRole {
 }
 
 function filled(def: RoleDef, m: EntourageMember, i: number): Slot {
-  return { key: `${def.role}-${m.id}-${i}`, tag: def.role, icon: def.icon, name: m.name, id: m.id };
+  return {
+    key: `${def.role}-${m.id}-${i}`,
+    tag: def.role,
+    icon: def.icon,
+    name: m.name,
+    id: m.id,
+    carries: m.carries,
+  };
 }
 function openSlot(def: RoleDef, suffix = ''): Slot {
   return { key: `${def.role}-open${suffix}`, tag: def.role, icon: def.icon, name: null, id: null };
@@ -221,7 +230,6 @@ export default function EntouragePage() {
                 byRole={byRole}
               />
               <PairGroup title="The Abay" left={ABAY.left} right={ABAY.right} byRole={byRole} />
-              <BearerRow roles={BEARERS} byRole={byRole} />
               <PairGroup
                 title="Flower Girl & Boy"
                 left={FLOWERS.left}
@@ -297,23 +305,6 @@ function PairGroup({
   );
 }
 
-/** Bearers walk singly down the middle — three labelled columns, no partners. */
-function BearerRow({ roles, byRole }: { roles: RoleDef[]; byRole: ByRole }) {
-  return (
-    <section className="ent8-sec">
-      <p className="ent8-sec-label">Bearers</p>
-      <div className="ent8-bear">
-        {roles.map((def) => (
-          <div key={def.role} className="ent8-bcol">
-            <RoleTag def={def} />
-            <PersonCell slot={sideSlots(def, byRole)[0]} />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /** A pair of partners across the aisle, linked by the pairing knot. */
 function PairRow({ left, right, big }: { left?: Slot; right?: Slot; big?: boolean }) {
   const linked = Boolean(left && right);
@@ -364,10 +355,21 @@ function PersonCell({ slot, big }: { slot: Slot; big?: boolean }) {
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <span className="ent8-figbox" aria-hidden="true">
-        <PixelPerson role={slot.tag} />
+      <span className="ent8-figbox">
+        <span aria-hidden="true">
+          <PixelPerson role={slot.tag} />
+        </span>
+        {slot.carries && (
+          <span
+            className="ent8-carry"
+            title={`Carries the ${slot.carries === 'ring' ? 'ring' : 'bible'}`}
+          >
+            <span aria-hidden="true">{CARRY[slot.carries].icon}</span>
+          </span>
+        )}
       </span>
       <span className="ent8-name">{slot.name ?? '＋ add name'}</span>
+      {slot.carries && <span className="ent8-carry-label">{CARRY[slot.carries].label}</span>}
     </div>
   );
 }
@@ -470,9 +472,6 @@ const ROLE_SPEC: Record<string, SpriteSpec> = {
   Candle: { body: 'adultM', outfit: '#5b7452', accent: '#eef2e9', prop: 'candle' },
   Veil: { body: 'adultF', outfit: '#5b7452', prop: 'veil' },
   Cord: { body: 'adultM', outfit: '#5b7452', accent: '#eef2e9', prop: 'cord' },
-  'Bible Bearer': { body: 'childM', outfit: '#3f7d6b', prop: 'book' },
-  'Ring Bearer': { body: 'childM', outfit: '#44512f', prop: 'ring' },
-  'Coin Bearer': { body: 'childM', outfit: '#7d9a72', prop: 'coin' },
   'Flower Girl': { body: 'childF', outfit: '#7d9a72', prop: 'flower' },
   'Flower Boy': { body: 'childM', outfit: '#44512f', prop: 'flower' },
 };
@@ -745,10 +744,38 @@ const CSS = `
 .ent8-cell.is-open .ent8-person { opacity: 0.35; }
 
 .ent8-figbox {
+  position: relative;
   height: var(--fig, 58px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
+}
+/* A little badge pinned to the figure — "this person carries the ring/bible". */
+.ent8-carry {
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(26px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fbf7ea;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 1px 2px rgba(60, 70, 45, 0.2);
+}
+.ent8-carry span { font-size: 12px; line-height: 1; }
+.ent8-cell.is-altar .ent8-carry { transform: translateX(32px); }
+.ent8-carry-label {
+  margin-top: 3px;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 .ent8-person {
   width: clamp(30px, 10vw, 40px);
@@ -794,21 +821,6 @@ const CSS = `
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
 }
 
-/* ---- Bearers: three labelled columns walking down the middle ---- */
-.ent8-bear {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  justify-items: center;
-}
-.ent8-bcol {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-.ent8-bcol .ent8-cell { width: 100%; }
-
 /* ---- Footer ---- */
 .ent8-foot {
   margin-top: 40px;
@@ -828,6 +840,5 @@ const CSS = `
   .ent8-prow.is-linked .ent8-link::before { left: -7px; right: -7px; }
   .ent8-tag { font-size: 9px; letter-spacing: 0.8px; padding: 4px 8px; }
   .ent8-name { font-size: 14px; }
-  .ent8-bear { gap: 4px; }
 }
 `;

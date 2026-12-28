@@ -10,6 +10,7 @@ import { CreateGuestDto } from './dto/create-guest.dto';
 import { UpdateGuestDto } from './dto/update-guest.dto';
 import { QueryGuestsDto } from './dto/query-guests.dto';
 import {
+  entourageCarry,
   entourageName,
   entourageRole,
   type EntourageMember,
@@ -163,6 +164,7 @@ export class GuestsService {
         name: entourageName(g),
         role,
         order: g.entourageOrder,
+        carries: entourageCarry(g.guestType),
       });
     }
     // Arranged members first (by their saved order), then the rest by name.

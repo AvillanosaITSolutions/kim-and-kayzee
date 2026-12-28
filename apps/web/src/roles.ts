@@ -32,16 +32,19 @@ export function roleFor(guestType: string): RoleInfo | null {
     return { label: 'Secondary Sponsor · Veil', icon: '🤍' };
   if (t.includes('cord'))
     return { label: 'Secondary Sponsor · Cord', icon: '🪢' };
-  if (t.includes('bible bearer'))
-    return { label: 'Bible Bearer', icon: '📖' };
-  if (t.includes('ring bearer'))
-    return { label: 'Ring Bearer', icon: '💍' };
-  if (t.includes('coin bearer'))
-    return { label: 'Coin Bearer · Arrhae', icon: '🪙' };
-  if (t.includes('flower girl'))
+  // Flower kids may also carry the ring or bible — show the carry alongside.
+  if (t.includes('flower girl')) {
+    if (t.includes('ring')) return { label: 'Flower Girl · Ring Bearer', icon: '🌸' };
+    if (t.includes('bible')) return { label: 'Flower Girl · Bible Bearer', icon: '🌸' };
     return { label: 'Flower Girl', icon: '🌸' };
-  if (t.includes('flower boy'))
+  }
+  if (t.includes('flower boy')) {
+    if (t.includes('ring')) return { label: 'Flower Boy · Ring Bearer', icon: '🌼' };
+    if (t.includes('bible')) return { label: 'Flower Boy · Bible Bearer', icon: '🌼' };
     return { label: 'Flower Boy', icon: '🌼' };
+  }
+  if (t.includes('bible bearer')) return { label: 'Bible Bearer', icon: '📖' };
+  if (t.includes('ring bearer')) return { label: 'Ring Bearer', icon: '💍' };
   if (t.includes('extended family'))
     return { label: 'Cherished Family', icon: '💚' };
   if (t.includes('family member'))

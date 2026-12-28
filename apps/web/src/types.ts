@@ -41,6 +41,8 @@ export interface EntourageMember {
   role: string;
   /** Manual pairing order within the role; null = not yet arranged. */
   order: number | null;
+  /** A ceremonial item this member carries (ring/bible), or null. */
+  carries: 'ring' | 'bible' | null;
 }
 
 export interface GuestStats {

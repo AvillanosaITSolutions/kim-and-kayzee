@@ -13,7 +13,12 @@ export interface EntourageMember {
   role: string;
   /** Manual pairing order within the role; null = not yet arranged. */
   order: number | null;
+  /** A ceremonial item this member carries, shown as a badge; null if none. */
+  carries: Carry;
 }
+
+/** An item an entourage member carries (independent of their role). */
+export type Carry = 'ring' | 'bible' | null;
 
 /**
  * The entourage roles, in ceremony order. Only guests whose `guestType`
@@ -42,9 +47,6 @@ export const ENTOURAGE_ROLES: { role: string; match: (t: string) => boolean }[] 
     { role: 'Candle', match: (t) => t.includes('candle') },
     { role: 'Veil', match: (t) => t.includes('veil') },
     { role: 'Cord', match: (t) => t.includes('cord') },
-    { role: 'Bible Bearer', match: (t) => t.includes('bible bearer') },
-    { role: 'Ring Bearer', match: (t) => t.includes('ring bearer') },
-    { role: 'Coin Bearer', match: (t) => t.includes('coin bearer') },
     { role: 'Flower Girl', match: (t) => t.includes('flower girl') },
     { role: 'Flower Boy', match: (t) => t.includes('flower boy') },
   ];
@@ -55,6 +57,18 @@ export function entourageRole(guestType: string): string | null {
   for (const { role, match } of ENTOURAGE_ROLES) {
     if (match(t)) return role;
   }
+  return null;
+}
+
+/**
+ * What a member carries, if anything — an attribute layered on top of their
+ * role (e.g. a Flower Boy who also carries the ring). Kept separate from the
+ * role so bearers still pair within their own group.
+ */
+export function entourageCarry(guestType: string): Carry {
+  const t = (guestType ?? '').toLowerCase();
+  if (t.includes('ring')) return 'ring';
+  if (t.includes('bible')) return 'bible';
   return null;
 }
 
