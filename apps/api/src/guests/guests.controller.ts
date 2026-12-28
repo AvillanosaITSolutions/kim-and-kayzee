@@ -13,6 +13,7 @@ import { GuestsService } from './guests.service';
 import { CreateGuestDto } from './dto/create-guest.dto';
 import { UpdateGuestDto } from './dto/update-guest.dto';
 import { QueryGuestsDto } from './dto/query-guests.dto';
+import { Public } from '../auth/public.decorator';
 
 @Controller('guests')
 export class GuestsController {
@@ -26,6 +27,14 @@ export class GuestsController {
   @Get('stats')
   stats() {
     return this.guests.stats();
+  }
+
+  // The ONLY public guests route: entourage names + roles for the public
+  // e-invite board. Declared before ':id' so it isn't captured as an id.
+  @Public()
+  @Get('entourage')
+  entourage() {
+    return this.guests.entourage();
   }
 
   @Get(':id')

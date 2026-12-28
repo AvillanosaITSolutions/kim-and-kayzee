@@ -4,12 +4,16 @@ import RequireAuth from './components/RequireAuth';
 import GuestsPage from './pages/GuestsPage';
 import InvitationsPage from './pages/InvitationsPage';
 import InvitePage from './pages/InvitePage';
+import EntouragePage from './pages/EntouragePage';
 
 export default function App() {
   return (
     <Routes>
       {/* Standalone public e-invite — no admin chrome, no login. */}
       <Route path="/i/:slug" element={<InvitePage />} />
+
+      {/* Standalone public 8-bit entourage board — no login. */}
+      <Route path="/entourage" element={<EntouragePage />} />
 
       {/* Admin area — gated behind login, with shared header + tabs. */}
       <Route element={<RequireAuth />}>

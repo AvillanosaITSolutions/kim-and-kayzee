@@ -9,6 +9,11 @@ import { Guest } from './guest.entity';
 import { CreateGuestDto } from './dto/create-guest.dto';
 import { UpdateGuestDto } from './dto/update-guest.dto';
 import { QueryGuestsDto } from './dto/query-guests.dto';
+import {
+  entourageName,
+  entourageRole,
+  type EntourageMember,
+} from './entourage';
 
 /** Build the composite tag used in the original masterlist. */
 export function buildTag(guest: Guest): string {
@@ -140,6 +145,23 @@ export class GuestsService {
         .map(([priority, count]) => ({ priority, count }))
         .sort((a, b) => b.count - a.count),
     };
+  }
+
+  /**
+   * The wedding entourage for the PUBLIC board — only entourage members, and
+   * only their display name + role. No other guest fields leave the server,
+   * and non-entourage guests (friends, family, plain guests) are excluded.
+   */
+  async entourage(): Promise<EntourageMember[]> {
+    const guests = await this.repo.find();
+    const members: EntourageMember[] = [];
+    for (const g of guests) {
+      const role = entourageRole(g.guestType);
+      if (!role) continue;
+      members.push({ name: entourageName(g), role });
+    }
+    members.sort((a, b) => a.name.localeCompare(b.name));
+    return members;
   }
 
   /** Compute the next sequential id, e.g. "G-0104". */

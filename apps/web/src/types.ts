@@ -34,6 +34,12 @@ export interface RsvpResponse {
   rsvpStatus: RsvpStatus;
 }
 
+/** One entourage member on the public entourage board (name + role only). */
+export interface EntourageMember {
+  name: string;
+  role: string;
+}
+
 export interface GuestStats {
   total: number;
   withInvite: number;

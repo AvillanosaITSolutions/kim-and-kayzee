@@ -1,4 +1,5 @@
 import type {
+  EntourageMember,
   Guest,
   GuestFilters,
   GuestInput,
@@ -61,6 +62,11 @@ export const api = {
 
   getStats(): Promise<GuestStats> {
     return fetch(`${BASE}/guests/stats`).then(handle<GuestStats>);
+  },
+
+  // Public: entourage names + roles for the standalone board page.
+  listEntourage(): Promise<EntourageMember[]> {
+    return fetch(`${BASE}/guests/entourage`).then(handle<EntourageMember[]>);
   },
 
   createGuest(input: Partial<GuestInput>): Promise<Guest> {

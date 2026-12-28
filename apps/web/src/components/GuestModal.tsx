@@ -24,6 +24,7 @@ const FALLBACK_TYPES = [
   '💍 Ring Bearer',
   '🪙 Coin Bearer (Arrhae)',
   '🌸 Flower Girl',
+  '🌼 Flower Boy',
   '🥈 Friends',
   '💼 Previous Colleagues',
   'Regular Guest',

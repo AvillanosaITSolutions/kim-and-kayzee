@@ -40,6 +40,8 @@ export function roleFor(guestType: string): RoleInfo | null {
     return { label: 'Coin Bearer · Arrhae', icon: '🪙' };
   if (t.includes('flower girl'))
     return { label: 'Flower Girl', icon: '🌸' };
+  if (t.includes('flower boy'))
+    return { label: 'Flower Boy', icon: '🌼' };
   if (t.includes('extended family'))
     return { label: 'Cherished Family', icon: '💚' };
   if (t.includes('family member'))
