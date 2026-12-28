@@ -123,7 +123,7 @@ export default function EntouragePage() {
   useEffect(() => {
     const body = document.body;
     const prevBg = body.style.background;
-    body.style.background = '#f6faf2';
+    body.style.background = '#f3f6ea';
     return () => {
       body.style.background = prevBg;
     };
@@ -179,6 +179,18 @@ export default function EntouragePage() {
 
       <header className="ent8-head">
         <h1 className="ent8-title">The Entourage</h1>
+        <div className="ent8-flourish" aria-hidden="true">
+          <svg viewBox="0 0 128 20" fill="none" stroke="currentColor">
+            <line x1="20" y1="10" x2="108" y2="10" strokeWidth="1" opacity="0.45" />
+            <g fill="currentColor" stroke="none">
+              <ellipse cx="50" cy="7" rx="5" ry="2" transform="rotate(-25 50 7)" />
+              <ellipse cx="50" cy="13" rx="5" ry="2" transform="rotate(25 50 13)" />
+              <ellipse cx="78" cy="7" rx="5" ry="2" transform="rotate(25 78 7)" />
+              <ellipse cx="78" cy="13" rx="5" ry="2" transform="rotate(-25 78 13)" />
+            </g>
+            <circle cx="64" cy="10" r="2.6" fill="#b49558" stroke="none" />
+          </svg>
+        </div>
         <p className="ent8-sub">
           {WEDDING.groom} &amp; {WEDDING.bride} — {WEDDING.dateLabel}
         </p>
@@ -543,72 +555,88 @@ function PixelPerson({ role }: { role: string }) {
 }
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap');
 
 .ent8 {
-  --pix: 'Press Start 2P', 'Courier New', monospace;
-  /* Straight from the wedding palette (see index.css). */
-  --ink: #2f3a2c;          /* theme ink — the pixel outline + tags */
-  --paper: #f3f8ee;        /* light text that sits on the deep slot faces */
-  --sage-deep: #5b7452;
-  --sage-mid: #cfe0c8;
-  --mint: #cfe6d4;
-  --muted: #77836d;
+  /* Elegant garden-wedding type: a romantic serif + a clean sans for labels. */
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+  /* Soft garden palette — foliage greens, cream, a touch of antique gold. */
+  --ink: #3b5236;          /* deep foliage green for headings */
+  --sage-deep: #5f7a56;
+  --sage-mid: #cfe0c3;
+  --chip: #eef3e4;         /* soft chip fill for role tags */
+  --chip-edge: #cdddbd;
+  --mint: #4f6b47;         /* chip text */
+  --gold: #b49558;         /* antique-gold accents (pairing thread) */
+  --muted: #8a9179;
   min-height: 100vh;
-  padding: 32px 16px 56px;
-  font-family: var(--pix);
+  padding: 40px 16px 60px;
+  font-family: var(--serif);
   color: #3a4a33;
-  background: radial-gradient(circle at 50% -10%, #f7faf3 0%, #eaf1e3 82%);
-  image-rendering: pixelated;
+  background:
+    radial-gradient(130% 70% at 50% -8%, #fbfcf6 0%, #eef4e4 46%, #e3eed6 100%);
   overflow-x: hidden;
 }
 
 /* ---- Header ---- */
-.ent8-head { text-align: center; margin-bottom: 40px; }
+.ent8-head { text-align: center; margin-bottom: 30px; }
 .ent8-title {
   margin: 0;
-  font-family: var(--pix);
-  font-weight: 400;
-  font-size: clamp(15px, 4.5vw, 28px);
-  line-height: 1.4;
-  color: var(--sage-deep);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-style: italic;
+  font-size: clamp(38px, 9vw, 60px);
+  line-height: 1.05;
+  color: var(--ink);
   letter-spacing: 0.5px;
-  /* One soft pixel shadow in a pale sage — a hint of depth, not an arcade sign. */
-  text-shadow: 2px 2px 0 var(--sage-mid);
 }
+/* A small botanical sprig under the title. */
+.ent8-flourish {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 2px;
+  color: var(--sage-deep);
+}
+.ent8-flourish svg { width: 128px; height: 20px; }
 .ent8-sub {
-  margin: 16px 0 0;
-  font-size: 9px;
-  line-height: 1.8;
+  margin: 10px 0 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .ent8-hint {
-  margin: 16px 0 0;
-  font-size: 8px;
-  line-height: 1.7;
-  letter-spacing: 1px;
+  margin: 14px 0 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.3px;
   color: var(--sage-deep);
 }
 
-/* ---- Church aisle ---- */
+/* ---- Garden aisle ---- */
 .ent8-aisle {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
   --aisle: 46px;       /* width of the centre column that holds the pairing link */
 }
-/* The carpet runner down the centre of the aisle. */
+/* A soft grassy runner down the centre of the aisle, edged with foliage. */
 .ent8-aisle::before {
   content: '';
   position: absolute;
-  top: 70px;
-  bottom: 36px;
+  top: 78px;
+  bottom: 40px;
   left: 50%;
   width: var(--aisle);
   transform: translateX(-50%);
-  background: repeating-linear-gradient(0deg, #e6efe0 0 9px, #dbe8d2 9px 18px);
-  border-left: 3px solid #cdddc5;
-  border-right: 3px solid #cdddc5;
+  background:
+    linear-gradient(90deg, rgba(120,150,96,0.16) 0 3px, transparent 3px calc(100% - 3px), rgba(120,150,96,0.16) calc(100% - 3px)),
+    linear-gradient(180deg, #e8f0dd, #dfeace);
+  border-radius: 40px;
   z-index: 0;
 }
 .ent8-altar,
@@ -617,30 +645,44 @@ const CSS = `
 
 .ent8-note {
   text-align: center;
-  font-size: 9px;
-  line-height: 1.8;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.7;
   color: var(--muted);
   margin: 8px 0 26px;
 }
 
 /* Altar — the couple stand at the front. */
 .ent8-altar { text-align: center; margin-bottom: 30px; }
-.ent8-altar-label {
-  font-size: 9px;
-  letter-spacing: 2px;
+.ent8-altar-label,
+.ent8-sec-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
   color: var(--sage-deep);
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
+/* A hairline flanked by the label, like a garden sign. */
+.ent8-sec-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.ent8-sec-label::before,
+.ent8-sec-label::after {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--chip-edge));
+}
+.ent8-sec-label::after { transform: scaleX(-1); }
 
 /* A section and its centred label. */
-.ent8-sec { margin-bottom: 26px; }
-.ent8-sec-label {
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  margin: 0 0 14px;
-}
+.ent8-sec { margin-bottom: 28px; }
 
 /* ---- The pairing grid: left column | pairing link | right column ---- */
 .ent8-prow {
@@ -671,17 +713,19 @@ const CSS = `
   top: 50%;
   left: -12px;
   right: -12px;
-  border-top: 2px dashed #c9b26b;
-  transform: translateY(-1px);
+  border-top: 1px dashed var(--gold);
+  opacity: 0.8;
+  transform: translateY(-0.5px);
 }
+/* A little round bud ties each pair together. */
 .ent8-knot {
   position: relative;
   z-index: 1;
-  width: 8px;
-  height: 8px;
-  background: #b2912f;
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 3px #e6efdf;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d8c07e, var(--gold));
+  box-shadow: 0 0 0 4px #ecf2e2, 0 1px 2px rgba(60, 70, 45, 0.25);
 }
 
 /* ---- One person: figure over a name ---- */
@@ -715,32 +759,38 @@ const CSS = `
 .ent8-cell.is-altar .ent8-figbox { height: 74px; }
 .ent8-cell.is-altar .ent8-person { width: clamp(38px, 12vw, 50px); }
 .ent8-name {
-  margin-top: 5px;
-  font-size: 8px;
-  line-height: 1.5;
-  color: #37432f;
+  margin-top: 7px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #3a4e36;
   word-break: break-word;
   hyphens: auto;
 }
 
-/* ---- Role tag (one per column / per within-pair, never per person) ---- */
+/* ---- Role tag: a soft garden chip (one per column, never per person) ---- */
 .ent8-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 7px;
-  letter-spacing: 0.5px;
-  line-height: 1.5;
-  padding: 3px 8px;
+  gap: 5px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  line-height: 1.4;
+  padding: 5px 11px;
   text-align: center;
-  background: var(--ink);
+  background: var(--chip);
   color: var(--mint);
+  border: 1px solid var(--chip-edge);
+  border-radius: 999px;
   max-width: 100%;
 }
 .ent8-emoji {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
-  /* Emoji render in their own colour; keep them off the pixel font metrics. */
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
 }
 
@@ -761,11 +811,13 @@ const CSS = `
 
 /* ---- Footer ---- */
 .ent8-foot {
-  margin-top: 36px;
+  margin-top: 40px;
   text-align: center;
-  font-size: 8px;
+  font-family: var(--sans);
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -774,7 +826,8 @@ const CSS = `
 @media (max-width: 480px) {
   .ent8-aisle { --aisle: 30px; }
   .ent8-prow.is-linked .ent8-link::before { left: -7px; right: -7px; }
-  .ent8-tag { font-size: 6px; padding: 3px 5px; }
+  .ent8-tag { font-size: 9px; letter-spacing: 0.8px; padding: 4px 8px; }
+  .ent8-name { font-size: 14px; }
   .ent8-bear { gap: 4px; }
 }
 `;
