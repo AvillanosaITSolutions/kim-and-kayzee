@@ -71,12 +71,6 @@ const FLOWERS = {
   left: { icon: '🌼', role: 'Flower Boy' },
   right: { icon: '🌸', role: 'Flower Girl' },
 };
-// Secondary sponsors come as a pair per role (e.g. two for the Candle).
-const SECONDARY: RoleDef[] = [
-  { icon: '🕯️', role: 'Candle' },
-  { icon: '🤍', role: 'Veil' },
-  { icon: '🪢', role: 'Cord' },
-];
 // Bearers walk down the middle of the aisle together.
 const BEARERS: RoleDef[] = [
   { icon: '📖', role: 'Bible Bearer' },
@@ -117,20 +111,6 @@ function zipPairs(left: RoleDef, right: RoleDef, byRole: ByRole): Pair[] {
   const rows: Pair[] = [];
   for (let i = 0; i < Math.max(L.length, R.length); i++) {
     rows.push({ left: L[i], right: R[i] });
-  }
-  return rows;
-}
-
-/** Pair a single role's own members two-by-two across the aisle. */
-function withinPairs(def: RoleDef, byRole: ByRole): Pair[] {
-  const list = byRole.get(def.role) ?? [];
-  if (!list.length) return [{ left: openSlot(def, 'l'), right: openSlot(def, 'r') }];
-  const rows: Pair[] = [];
-  for (let i = 0; i < list.length; i += 2) {
-    rows.push({
-      left: filled(def, list[i], i),
-      right: list[i + 1] ? filled(def, list[i + 1], i + 1) : undefined,
-    });
   }
   return rows;
 }
@@ -211,10 +191,8 @@ export default function EntouragePage() {
         <main className="ent8-aisle">
           <div className="ent8-altar">
             <p className="ent8-altar-label">⛪ At the Altar</p>
-            <div className="ent8-crow">
-              <SlotCard slot={groomSlot} altar />
-              <SlotCard slot={brideSlot} altar />
-            </div>
+            <PairHeads left={{ icon: '🤵‍♂️', role: 'Groom' }} right={{ icon: '👰🏻', role: 'Bride' }} />
+            <PairRow left={groomSlot} right={brideSlot} big />
           </div>
 
           {error && <p className="ent8-note">⚠ {error}</p>}
@@ -223,33 +201,20 @@ export default function EntouragePage() {
 
           {members && (
             <>
-              <PairSection
-                title="Of Honor"
-                rows={zipPairs(OF_HONOR.left, OF_HONOR.right, byRole)}
-              />
-              <PairSection
+              <PairGroup title="Of Honor" left={OF_HONOR.left} right={OF_HONOR.right} byRole={byRole} />
+              <PairGroup
                 title="Principal Sponsors"
-                rows={zipPairs(PRINCIPAL.left, PRINCIPAL.right, byRole)}
+                left={PRINCIPAL.left}
+                right={PRINCIPAL.right}
+                byRole={byRole}
               />
-              <section className="ent8-sec">
-                <p className="ent8-sec-label">Secondary Sponsors</p>
-                {SECONDARY.flatMap((def) =>
-                  withinPairs(def, byRole).map((r, i) => (
-                    <PairRow key={`${def.role}-${i}`} left={r.left} right={r.right} />
-                  )),
-                )}
-              </section>
-              <PairSection
-                title="The Abay"
-                rows={zipPairs(ABAY.left, ABAY.right, byRole)}
-              />
-              <section className="ent8-sec">
-                <p className="ent8-sec-label">Bearers</p>
-                <CenterRow slots={BEARERS.flatMap((def) => sideSlots(def, byRole))} />
-              </section>
-              <PairSection
+              <PairGroup title="The Abay" left={ABAY.left} right={ABAY.right} byRole={byRole} />
+              <BearerRow roles={BEARERS} byRole={byRole} />
+              <PairGroup
                 title="Flower Girl & Boy"
-                rows={zipPairs(FLOWERS.left, FLOWERS.right, byRole)}
+                left={FLOWERS.left}
+                right={FLOWERS.right}
+                byRole={byRole}
               />
             </>
           )}
@@ -263,10 +228,56 @@ export default function EntouragePage() {
   );
 }
 
-function PairSection({ title, rows }: { title: string; rows: Pair[] }) {
+/** The role label pill (shown once per column, not per person). */
+function RoleTag({ def }: { def: { icon: string; role: string } }) {
+  return (
+    <span className="ent8-tag">
+      <span className="ent8-emoji" aria-hidden="true">
+        {def.icon}
+      </span>
+      {def.role}
+    </span>
+  );
+}
+
+/** One column header row: a role tag over each side of the aisle. */
+function PairHeads({
+  left,
+  right,
+}: {
+  left: { icon: string; role: string };
+  right: { icon: string; role: string };
+}) {
+  return (
+    <div className="ent8-prow is-heads">
+      <div className="ent8-col">
+        <RoleTag def={left} />
+      </div>
+      <div className="ent8-link" aria-hidden="true" />
+      <div className="ent8-col">
+        <RoleTag def={right} />
+      </div>
+    </div>
+  );
+}
+
+/** A full paired group: title, one header per column, then aligned rows. */
+function PairGroup({
+  title,
+  left,
+  right,
+  byRole,
+}: {
+  title: string;
+  left: RoleDef;
+  right: RoleDef;
+  byRole: ByRole;
+}) {
+  const rows = zipPairs(left, right, byRole);
   return (
     <section className="ent8-sec">
       <p className="ent8-sec-label">{title}</p>
+      <PairHeads left={left} right={right} />
       {rows.map((r, i) => (
         <PairRow key={`${title}-${i}`} left={r.left} right={r.right} />
       ))}
@@ -274,27 +285,39 @@ function PairSection({ title, rows }: { title: string; rows: Pair[] }) {
   );
 }
 
-function PairRow({ left, right }: { left?: Slot; right?: Slot }) {
+/** Bearers walk singly down the middle — three labelled columns, no partners. */
+function BearerRow({ roles, byRole }: { roles: RoleDef[]; byRole: ByRole }) {
   return (
-    <div className="ent8-prow">
-      <div className="ent8-cell ent8-cell-l">{left && <SlotCard slot={left} />}</div>
-      <div className="ent8-aisle-gap" aria-hidden="true" />
-      <div className="ent8-cell ent8-cell-r">{right && <SlotCard slot={right} />}</div>
+    <section className="ent8-sec">
+      <p className="ent8-sec-label">Bearers</p>
+      <div className="ent8-bear">
+        {roles.map((def) => (
+          <div key={def.role} className="ent8-bcol">
+            <RoleTag def={def} />
+            <PersonCell slot={sideSlots(def, byRole)[0]} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** A pair of partners across the aisle, linked by the pairing knot. */
+function PairRow({ left, right, big }: { left?: Slot; right?: Slot; big?: boolean }) {
+  const linked = Boolean(left && right);
+  return (
+    <div className={`ent8-prow${big ? ' is-big' : ''}${linked ? ' is-linked' : ''}`}>
+      <div className="ent8-col">{left && <PersonCell slot={left} big={big} />}</div>
+      <div className="ent8-link">
+        {linked && <span className="ent8-knot" aria-hidden="true" />}
+      </div>
+      <div className="ent8-col">{right && <PersonCell slot={right} big={big} />}</div>
     </div>
   );
 }
 
-function CenterRow({ slots }: { slots: Slot[] }) {
-  return (
-    <div className="ent8-crow">
-      {slots.map((slot) => (
-        <SlotCard key={slot.key} slot={slot} />
-      ))}
-    </div>
-  );
-}
-
-function SlotCard({ slot, altar }: { slot: Slot; altar?: boolean }) {
+/** One person: the 8-bit figure over a name, draggable when editing. */
+function PersonCell({ slot, big }: { slot: Slot; big?: boolean }) {
   const { editable, onSwap } = useContext(BoardCtx);
   const canDrag = editable && slot.id !== null;
 
@@ -310,10 +333,7 @@ function SlotCard({ slot, altar }: { slot: Slot; altar?: boolean }) {
     if (!canDrag || toId === null) return;
     e.preventDefault();
     try {
-      const data = JSON.parse(e.dataTransfer.getData('text/plain')) as {
-        role: string;
-        id: string;
-      };
+      const data = JSON.parse(e.dataTransfer.getData('text/plain')) as { role: string; id: string };
       if (data.role === slot.tag && data.id && data.id !== toId) {
         onSwap(slot.tag, data.id, toId);
       }
@@ -324,7 +344,7 @@ function SlotCard({ slot, altar }: { slot: Slot; altar?: boolean }) {
 
   return (
     <div
-      className={`ent8-slot${slot.name ? '' : ' is-open'}${altar ? ' is-altar' : ''}${
+      className={`ent8-cell${slot.name ? '' : ' is-open'}${big ? ' is-altar' : ''}${
         canDrag ? ' is-draggable' : ''
       }`}
       draggable={canDrag}
@@ -332,14 +352,10 @@ function SlotCard({ slot, altar }: { slot: Slot; altar?: boolean }) {
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <span className="ent8-slot-tag">
-        <span className="ent8-slot-emoji" aria-hidden="true">{slot.icon}</span>
-        {slot.tag}
-      </span>
-      <span className="ent8-slot-icon" aria-hidden="true">
+      <span className="ent8-figbox" aria-hidden="true">
         <PixelPerson role={slot.tag} />
       </span>
-      <span className="ent8-slot-label">{slot.name ?? '＋ add name'}</span>
+      <span className="ent8-name">{slot.name ?? '＋ add name'}</span>
     </div>
   );
 }
@@ -577,18 +593,18 @@ const CSS = `
 /* ---- Church aisle ---- */
 .ent8-aisle {
   position: relative;
-  max-width: 680px;
+  max-width: 560px;
   margin: 0 auto;
-  --aisle: 52px;
+  --aisle: 46px;       /* width of the centre column that holds the pairing link */
 }
 /* The carpet runner down the centre of the aisle. */
 .ent8-aisle::before {
   content: '';
   position: absolute;
-  top: 74px;
-  bottom: 40px;
+  top: 70px;
+  bottom: 36px;
   left: 50%;
-  width: 46px;
+  width: var(--aisle);
   transform: translateX(-50%);
   background: repeating-linear-gradient(0deg, #e6efe0 0 9px, #dbe8d2 9px 18px);
   border-left: 3px solid #cdddc5;
@@ -597,8 +613,6 @@ const CSS = `
 }
 .ent8-altar,
 .ent8-sec,
-.ent8-prow,
-.ent8-crow,
 .ent8-note { position: relative; z-index: 1; }
 
 .ent8-note {
@@ -619,7 +633,7 @@ const CSS = `
 }
 
 /* A section and its centred label. */
-.ent8-sec { margin-bottom: 22px; }
+.ent8-sec { margin-bottom: 26px; }
 .ent8-sec-label {
   text-align: center;
   font-size: 9px;
@@ -628,71 +642,69 @@ const CSS = `
   margin: 0 0 14px;
 }
 
-/* Partners across the aisle — groom's side left, bride's side right. */
+/* ---- The pairing grid: left column | pairing link | right column ---- */
 .ent8-prow {
+  --fig: 58px;          /* fixed figure-row height so partners line up */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr var(--aisle) 1fr;
-  align-items: center;
-  margin-bottom: 14px;
+  align-items: start;
+  margin-bottom: 12px;
 }
-.ent8-cell { display: flex; }
-.ent8-cell-l { justify-content: flex-end; }
-.ent8-cell-r { justify-content: flex-start; }
+.ent8-prow.is-big { --fig: 74px; }
+/* The role headers sit just above the first figures. */
+.ent8-prow.is-heads { align-items: end; margin-bottom: 8px; }
+.ent8-col { display: flex; justify-content: center; align-items: flex-start; min-width: 0; }
 
-/* A centred row (couple, bearers) standing on the carpet. */
-.ent8-crow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-
-/* ---- Slot: no tile — just the figure with its label, on the aisle ---- */
-.ent8-slot {
+/* The pairing link: a dashed thread across the aisle with a gold knot. */
+.ent8-link {
+  height: var(--fig);
   position: relative;
-  width: clamp(96px, 28vw, 116px);
-  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ent8-prow.is-linked .ent8-link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  right: -12px;
+  border-top: 2px dashed #c9b26b;
+  transform: translateY(-1px);
+}
+.ent8-knot {
+  position: relative;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  background: #b2912f;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px #e6efdf;
+}
+
+/* ---- One person: figure over a name ---- */
+.ent8-cell {
+  width: clamp(102px, 32vw, 132px);
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
   text-align: center;
-  background: none;
-  border: none;
-  color: #37432f;
 }
-.ent8-slot.is-draggable { cursor: grab; }
-.ent8-slot.is-draggable:active { cursor: grabbing; }
-.ent8-slot.is-draggable .ent8-person { transition: transform 80ms steps(2); }
-.ent8-slot.is-draggable:hover .ent8-person { transform: translateY(-2px); }
+.ent8-cell.is-draggable { cursor: grab; }
+.ent8-cell.is-draggable:active { cursor: grabbing; }
+.ent8-cell.is-draggable .ent8-person { transition: transform 80ms steps(2); }
+.ent8-cell.is-draggable:hover .ent8-person { transform: translateY(-2px); }
+.ent8-cell.is-open .ent8-name { color: var(--muted); }
+.ent8-cell.is-open .ent8-person { opacity: 0.35; }
 
-/* An unfilled role reads as a faded figure waiting for a name. */
-.ent8-slot.is-open { color: var(--muted); }
-.ent8-slot.is-open .ent8-person { opacity: 0.35; }
-.ent8-slot.is-open .ent8-slot-tag { background: #dce7d4; color: var(--sage-deep); }
-
-.ent8-slot-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 7px;
-  letter-spacing: 0.5px;
-  padding: 3px 6px;
-  white-space: nowrap;
-  background: var(--ink);
-  color: var(--mint);
-}
-.ent8-slot-emoji {
-  font-size: 10px;
-  line-height: 1;
-  /* Emoji render in their own colour; keep them off the pixel font metrics. */
-  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
-}
-.ent8-slot-icon {
+.ent8-figbox {
+  height: var(--fig, 58px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 52px;
 }
 .ent8-person {
   width: clamp(30px, 10vw, 40px);
@@ -700,12 +712,52 @@ const CSS = `
   image-rendering: pixelated;
   filter: drop-shadow(1px 2px 0 rgba(47, 58, 44, 0.12));
 }
-.ent8-slot.is-altar .ent8-person { width: clamp(38px, 12vw, 50px); }
-.ent8-slot-label {
+.ent8-cell.is-altar .ent8-figbox { height: 74px; }
+.ent8-cell.is-altar .ent8-person { width: clamp(38px, 12vw, 50px); }
+.ent8-name {
+  margin-top: 5px;
   font-size: 8px;
   line-height: 1.5;
-  color: inherit;
+  color: #37432f;
+  word-break: break-word;
+  hyphens: auto;
 }
+
+/* ---- Role tag (one per column / per within-pair, never per person) ---- */
+.ent8-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7px;
+  letter-spacing: 0.5px;
+  line-height: 1.5;
+  padding: 3px 8px;
+  text-align: center;
+  background: var(--ink);
+  color: var(--mint);
+  max-width: 100%;
+}
+.ent8-emoji {
+  font-size: 11px;
+  line-height: 1;
+  /* Emoji render in their own colour; keep them off the pixel font metrics. */
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+/* ---- Bearers: three labelled columns walking down the middle ---- */
+.ent8-bear {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  justify-items: center;
+}
+.ent8-bcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.ent8-bcol .ent8-cell { width: 100%; }
 
 /* ---- Footer ---- */
 .ent8-foot {
@@ -717,11 +769,12 @@ const CSS = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ent8-slot { transition: none; }
+  .ent8-cell .ent8-person { transition: none; }
 }
 @media (max-width: 480px) {
-  .ent8-aisle { --aisle: 18px; }
-  .ent8-aisle::before { width: 16px; }
-  .ent8-crow { gap: 10px; }
+  .ent8-aisle { --aisle: 30px; }
+  .ent8-prow.is-linked .ent8-link::before { left: -7px; right: -7px; }
+  .ent8-tag { font-size: 6px; padding: 3px 5px; }
+  .ent8-bear { gap: 4px; }
 }
 `;
