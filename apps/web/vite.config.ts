@@ -10,10 +10,14 @@ export default defineConfig(({ command }) => ({
   plugins: [react()],
   server: {
     port: 5173,
-    // Allow reaching the dev server through an ngrok tunnel (handy for
-    // previewing the public e-invite on a phone or sharing a temporary link).
-    // A leading dot allows the domain and all its subdomains.
-    allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io', '.ngrok.app'],
+    // Bind to all interfaces so the dev server is reachable from other devices
+    // on the network / through a tunnel (e.g. previewing on a phone, or via a
+    // remote code-server forwarded URL) rather than only localhost.
+    host: true,
+    // Accept any Host header so whatever URL the remote code-server or tunnel
+    // exposes (ngrok, Tailscale, a code-server proxy domain, a phone, ...) works
+    // without maintaining an explicit allow-list. This is a dev-only server.
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: 'http://localhost:3001',
